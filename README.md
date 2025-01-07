@@ -42,9 +42,9 @@ The primary goal is to provide a comprehensive training environment for aspiring
 ## Installation
 
 ```bash
-git clone https://github.com/milosilo/TryHarder.git
-cd TryHarder
-python3 game.py
+git clone https://github.com/milosilo/try-harder.git
+cd try-harder
+python3 try_harder.py
 ```
 
 ---
