@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+try_harder_slot*.json
+game_save.txt
