@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#05080d">
+<title>cyber:openworld</title>
+<meta name="claude:search" content="A top-down open-world security training game set in a fictional harbor city. You drive between client sites and complete hands-on Foundations, SOC and pentest contracts in simulated terminals, inboxes and log viewers. Passing a track's certification day earns a printable certificate of achievement.">
+<!--
+cyber:openworld — an original top-down open-world security training game.
+Halvern Bay is fictional. Every contract is authorized, scoped and simulated.
+Engine: Phaser 4. Files: css/game.css, js/core.js world.js shell.js tools.js console.js jobs-*.js ui.js phone.js cert.js scene.js
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="fx"></div>
+
+<div id="hud" class="hud">
+  <div class="loc"><b>HBS</b><i>//</i><span id="dname">Old Town</span></div>
+  <div class="row1"><span class="cash" id="cash">$0</span><span class="rep" id="rep">REP 0</span></div>
+  <div class="lv"><span id="lvl">LVL 01</span><div class="bar"><i id="xpb"></i></div><span id="xpt">0 XP</span></div>
+</div>
+<div id="obj" class="hud"></div>
+<div id="mmf" class="hud" title="Open the city map"><canvas id="mm"></canvas><span id="mmName">Old Town</span></div>
+<button id="phoneBtn" class="hud" aria-label="Phone (P)" title="Phone (P)"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.2"/><path d="M10 18.5h4"/></svg><b id="phBadge" hidden>0</b></button>
+<div id="toast" class="hud" role="status"></div>
+<button id="prompt" class="hud" tabindex="-1"></button>
+<div id="edge"><i></i><em></em></div>
+<div id="banner"><small>ENTERING</small><b id="bName"></b><span id="bSub"></span></div>
+<div id="pad"><i></i></div>
+<button id="act">ACT</button>
+
+<div id="intro" class="veil on"><div class="card intro">
+  <div class="boot" aria-hidden="true">HBS-OPS v<span id="ver"></span> · secure link established · operator session ready</div>
+  <h1>cyber<span>:</span>openworld<em class="caret"></em></h1>
+  <p class="tag">You run a licensed security firm in <b>Halvern Bay</b>, a harbor city of five districts. Take contracts, travel to client sites and do the work: real skills, simulated systems, always inside a signed scope.</p>
+  <ul class="keys">
+    <li><kbd>WASD</kbd><span>move, or use the touch pad</span></li>
+    <li><kbd>E</kbd><span>ride, talk, start a contract</span></li>
+    <li><kbd>P</kbd><span>phone: contracts, garage, skills</span></li>
+    <li><kbd>M</kbd><span>city map (or tap the minimap)</span></li>
+  </ul>
+  <div class="row"><button class="btn" id="startBtn">Start shift</button></div>
+  <p class="fine">Prototype v<span id="ver2"></span>. Placeholder art. Fictional clients, authorized work only.</p>
+</div></div>
+
+<div id="modal" class="veil"><div class="card" id="mcard"></div></div>
+
+<div id="mapv" class="veil"><div class="card mapc">
+  <header><b>HALVERN BAY</b><span>Tap a lit pin to route the GPS there. Line: your route. Green pins: done. Grey: locked or coming in a later build.</span><button class="btn alt" id="mapX">Close</button></header>
+  <canvas id="bigmap"></canvas>
+</div></div>
+
+<div id="job" class="veil"><div class="jw">
+  <header class="jh">
+    <span class="tag" id="jTag">FND</span>
+    <div class="jt"><b id="jTitle">Contract</b><span id="jSub">operator@laptop</span></div>
+    <div class="pips" id="jPips" hidden></div>
+    <button class="btn alt sm" id="jHint">Hint</button>
+    <button class="btn alt sm mob" id="jBrief">Brief</button>
+    <button class="btn alt sm" id="jExit">Exit</button>
+  </header>
+  <div class="jb">
+    <section class="tool" id="jTool">
+      <nav class="tabs" id="jTabs" hidden></nav>
+      <div class="pane" id="pTerm">
+        <div id="out" aria-live="polite"></div>
+        <div id="chips"></div>
+        <form id="tform" autocomplete="off"><label id="tprompt" for="tin">$</label><input id="tin" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Command" placeholder="type a command, like ls"><button class="btn alt sm" type="submit">Run</button></form>
+      </div>
+      <div class="pane" id="pMail"></div>
+      <div class="pane" id="pLogs"></div>
+      <div class="pane" id="pCfg"></div>
+      <div class="pane" id="pChat"></div>
+      <div class="pane" id="pExam"></div>
+      <div class="pane" id="pSiem"></div>
+      <div class="pane" id="pNotes"></div>
+    </section>
+    <aside class="mission" id="jSide">
+      <div class="blk"><h4>Objective</h4><p id="jObj"></p></div>
+      <div class="blk"><h4>Scope <em class="auth">Authorized</em></h4><p id="jScope"></p></div>
+      <div class="blk find"><h4>Findings <em id="jCount">0/1</em></h4><p class="fb" id="jFb"></p><div id="jQs"></div></div>
+      <div class="blk intel"><h4>Intel</h4><div id="jHints"><p class="dim">Stuck? Press Hint.</p></div></div>
+    </aside>
+  </div>
+</div></div>
+
+<div id="certv" class="veil" aria-label="Certificate"><div class="certw">
+  <div class="certbar"><label for="certName">Name on certificate</label><input id="certName" maxlength="48" autocomplete="name" spellcheck="false" placeholder="Your full name"><button class="btn sm" id="certPrint">Print</button><button class="btn sm" id="certDl" hidden>Download</button><button class="btn alt sm" id="certX">Close</button><span id="certHint"></span></div>
+  <div id="certPage"></div>
+</div></div>
+
+<div id="phone" class="veil" aria-label="Phone"><div class="ph">
+  <div class="phbar"><span id="phTime">23:14</span><b>HBS</b><span class="bat"><i></i></span></div>
+  <div class="phs" id="phScreen"></div>
+  <div class="phnav"><button type="button" data-a="back" aria-label="Back">&#8249;</button><button type="button" data-a="home" aria-label="Home"><i></i></button><button type="button" data-a="close" aria-label="Close phone">&#215;</button></div>
+</div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/phaser@4.2.1/dist/phaser.min.js"></script>
+<script src="js/core.js"></script>
+<script src="js/world.js"></script>
+<script src="js/shell.js"></script>
+<script src="js/tools.js"></script>
+<script src="js/console.js"></script>
+<script src="js/jobs-fnd.js"></script>
+<script src="js/jobs-soc.js"></script>
+<script src="js/learn.js"></script>
+<script src="js/pen.js"></script>
+<script src="js/jobs-pen.js"></script>
+<script src="js/les-fnd.js"></script>
+<script src="js/les-soc.js"></script>
+<script src="js/les-pen.js"></script>
+<script src="js/jobs-soon.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/phone.js"></script>
+<script src="js/cert.js"></script>
+<script src="js/scene.js"></script>
+</body>
+</html>
