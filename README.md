@@ -19,7 +19,7 @@
 
 ## Introduction
 
-"Try Harder" is a cybersecurity retro game created by [milosilo](https://milosilo.com). It is designed to simulate 100 real-world scenarios that will help you prepare for the Offensive Security Certified Professional (OSCP) exam, all while offering an immersive experience and retro aesthetic. Enter Real commands corrrectly, move to the next host, and get a point. Can you get all 100?
+"Try Harder" is a cybersecurity retro game created by [milosilo](https://milosilo.com). It is designed to simulate 100 real-world scenarios that will help you prepare for the Offensive Security Certified Professional (OSCP) exam, all while offering an immersive experience and retro aesthetic. Enter Real commands correctly, move to the next host, and get a point. Can you get all 144?
 
 ---
 
@@ -42,9 +42,10 @@ The primary goal is to provide a comprehensive training environment for aspiring
 ## Installation
 
 ```bash
-git clone https://github.com/milosilo/TryHarder.git
-cd TryHarder
-python3 game.py
+git clone https://github.com/milosilo/try-harder.git
+cd try-harder
+pip install colorama
+python3 try_harder.py
 ```
 
 ---
@@ -53,8 +54,9 @@ python3 game.py
 
 ### Main Menu
 
-1. **Start Game**: Starts or resumes your game.
-2. **Reset Game**: Resets all your progress and starts anew.
+1. **Start Game**: Press Enter to start or resume your game.
+2. **Study Mode**: Type `study`, pick any host, and practice it. A wrong answer (or typing `answer`) shows the correct command, the task and the hint. Study mode never changes your saved progress or points.
+3. **Reset Game**: Type `reset` (and confirm with `yes`) to erase your progress and start anew.
 
 ### Gameplay
 
@@ -65,7 +67,8 @@ python3 game.py
 
 ## Game Mechanics
 
-- **Hosts**: 100 different hosts, each representing a unique challenge.
+- **Hosts**: 144 hosts (100 original + 3 restored bonus + 41 added for full OSCP command-line tool coverage: SMB/NFS/SMTP/SNMP enum, directory and vhost fuzzing, Active Directory attacks, hash cracking, privilege-escalation enumeration, pivoting/tunneling and file transfer).
+- **Saving**: Your host and points are saved after every host you clear.
 - **Points**: Points are awarded for successful activities and are displayed in cyan.
 - **Commands**: Real-life pen-testing commands are required for interaction.
 
@@ -73,7 +76,7 @@ python3 game.py
 
 ## Mission Contents
 
-The game consists of 100 different hosts, each teaching a unique aspect of penetration testing. The missions cover a wide array of OSCP exam topics including but not limited to:
+The game consists of 144 different hosts, each teaching a unique aspect of penetration testing. The missions cover a wide array of OSCP exam topics including but not limited to:
 
 - Information Gathering
 - Exploitation
